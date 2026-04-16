@@ -1,128 +1,148 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SPIDER CONTROL</title>
-
-<link rel="manifest" href="manifest.json">
+<title>SPIDER SYSTEM</title>
 
 <style>
-body { margin:0; background:#020617; color:#22d3ee; font-family: monospace; overflow:hidden;}
-.boot { position:fixed; inset:0; background:#000; display:flex; align-items:center; justify-content:center; font-size:20px; animation:bootFade 3s forwards;}
-@keyframes bootFade {0%{opacity:1;}80%{opacity:1;}100%{opacity:0; visibility:hidden;}}
-.header { padding:12px; text-align:center; border-bottom:1px solid #0ea5e9;}
-.tabs { display:flex;}
-.tab { flex:1; padding:10px; text-align:center; border-bottom:1px solid #0ea5e9;}
-.active { background:#0ea5e9; color:#000;}
-.screen { display:none; padding:10px;}
-.screen.active { display:block;}
-.card { border:1px solid #22d3ee; margin-bottom:10px; padding:10px;}
-button { width:100%; padding:12px; margin-top:8px; background:none; border:1px solid #22d3ee; color:#22d3ee;}
-.log { height:150px; overflow:auto; font-size:12px; border:1px solid #22d3ee; padding:5px;}
-.warning { color:red; animation:blink 0.5s infinite;}
-@keyframes blink {50%{opacity:0;}}
+body {
+  margin:0;
+  font-family: monospace;
+  color:#fff;
+  background: linear-gradient(270deg,#020617,#0f172a,#020617);
+  background-size:400% 400%;
+  animation:bgMove 10s infinite alternate;
+  overflow:hidden;
+}
+@keyframes bgMove {
+  0%{background-position:0%}
+  100%{background-position:100%}
+}
+
+/* ガラスUI */
+.panel {
+  backdrop-filter: blur(20px);
+  background: rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:15px;
+  padding:15px;
+  margin:10px;
+  box-shadow:0 0 20px rgba(0,255,255,0.2);
+}
+
+/* タイトル */
+.title {
+  text-align:center;
+  font-size:18px;
+  letter-spacing:2px;
+  padding:10px;
+}
+
+/* スライダー */
+.slider {
+  width:100%;
+}
+
+/* ネオンボタン */
+button {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  background:none;
+  border:1px solid #0ff;
+  color:#0ff;
+  border-radius:8px;
+  box-shadow:0 0 10px #0ff;
+}
+button:active {
+  box-shadow:0 0 25px #f0f;
+  color:#f0f;
+}
+
+/* ログ */
+.log {
+  height:120px;
+  overflow:auto;
+  font-size:12px;
+  border-top:1px solid #0ff;
+  margin-top:10px;
+}
+
+/* 数値 */
+.value {
+  float:right;
+  color:#0ff;
+}
+
+/* 脈動アニメ */
+.pulse {
+  animation:pulse 2s infinite;
+}
+@keyframes pulse {
+  0%{opacity:0.6}
+  50%{opacity:1}
+  100%{opacity:0.6}
+}
 </style>
 </head>
 
 <body>
 
-<div class="boot">INITIALIZING SYSTEM...</div>
+<div class="title pulse">SPIDER CONTROL SYSTEM</div>
 
-<div class="header">SPIDER CONTROL v3.7</div>
-
-<div class="tabs">
-  <div class="tab active" onclick="tab(0)">SUBJECT</div>
-  <div class="tab" onclick="tab(1)">CONTROL</div>
-  <div class="tab" onclick="tab(2)">DATA</div>
+<div class="panel">
+  DOPAMINE <span class="value" id="dopamineVal">50%</span>
+  <input type="range" min="0" max="100" value="50" class="slider" id="dopamine">
 </div>
 
-<div class="screen active">
-  <div class="card">
-    ID: A-12<br>
-    STATUS: <span id="status">STABLE</span><br>
-    HR: <span id="hr">72</span>
-  </div>
-  <canvas id="chart"></canvas>
+<div class="panel">
+  SEROTONIN <span class="value" id="serotoninVal">40%</span>
+  <input type="range" min="0" max="100" value="40" class="slider" id="serotonin">
 </div>
 
-<div class="screen">
-  <div class="card">
-    <button onclick="inject('LOVE')">LOVE</button>
-    <button onclick="inject('FEAR')">FEAR</button>
-    <button onclick="inject('CALM')">CALM</button>
-  </div>
+<div class="panel">
+  ADRENALINE <span class="value" id="adrenalineVal">30%</span>
+  <input type="range" min="0" max="100" value="30" class="slider" id="adrenaline">
 </div>
 
-<div class="screen">
+<div class="panel">
+  <button onclick="applyDose()">APPLY DOSE</button>
   <div class="log" id="log"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
-let tabs = document.querySelectorAll(".tab");
-let screens = document.querySelectorAll(".screen");
+let logBox = document.getElementById("log");
 
-function tab(i){
-  tabs.forEach(t=>t.classList.remove("active"));
-  screens.forEach(s=>s.classList.remove("active"));
-  tabs[i].classList.add("active");
-  screens[i].classList.add("active");
+function update(id,valId){
+  let v = document.getElementById(id).value;
+  document.getElementById(valId).innerText = v+"%";
+}
+
+["dopamine","serotonin","adrenaline"].forEach(id=>{
+  document.getElementById(id).oninput=()=>{
+    update(id,id+"Val");
+  }
+});
+
+function applyDose(){
+  let d = dopamine.value;
+  let s = serotonin.value;
+  let a = adrenaline.value;
+
+  beep();
+
+  let t = new Date().toLocaleTimeString();
+
+  logBox.innerHTML += `[${t}] INJECT → D:${d} S:${s} A:${a}<br>`;
+  logBox.scrollTop = logBox.scrollHeight;
 }
 
 function beep(){
   let ctx = new AudioContext();
-  let osc = ctx.createOscillator();
-  osc.connect(ctx.destination);
-  osc.start();
-  setTimeout(()=>osc.stop(),100);
-}
-
-let ctx = document.getElementById("chart");
-let data = {labels:[], datasets:[{label:"HR", data:[]}]};
-let chart = new Chart(ctx, {type:'line', data:data});
-
-function addData(val){
-  if(data.labels.length>20){
-    data.labels.shift();
-    data.datasets[0].data.shift();
-  }
-  data.labels.push('');
-  data.datasets[0].data.push(val);
-  chart.update();
-}
-
-function inject(type){
-  beep();
-  let status = document.getElementById("status");
-  let hr = document.getElementById("hr");
-  status.innerText="PROCESSING";
-
-  setTimeout(()=>{
-    let value = Math.floor(Math.random()*50)+60;
-    hr.innerText=value;
-    status.innerText=type;
-
-    if(value>100){
-      status.innerHTML = "<span class='warning'>OVERLOAD</span>";
-    }
-
-    addData(value);
-    log(type,value);
-  },1000);
-}
-
-function log(type,val){
-  let log = document.getElementById("log");
-  let t = new Date().toLocaleTimeString();
-  log.innerHTML += `[${t}] ${type} → HR:${val}<br>`;
-  log.scrollTop = log.scrollHeight;
-}
-
-document.body.onclick = ()=>{
-  if(document.fullscreenElement==null){
-    document.documentElement.requestFullscreen();
-  }
+  let o = ctx.createOscillator();
+  o.connect(ctx.destination);
+  o.start();
+  setTimeout(()=>o.stop(),100);
 }
 </script>
 
