@@ -1,0 +1,8 @@
+{
+  "name": "Spider UI",
+  "short_name": "Spider",
+  "start_url": "./index_full.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0ea5e9"
+}

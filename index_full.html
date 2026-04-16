@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPIDER CONTROL</title>
+
+<link rel="manifest" href="manifest.json">
+
+<style>
+body { margin:0; background:#020617; color:#22d3ee; font-family: monospace; overflow:hidden;}
+.boot { position:fixed; inset:0; background:#000; display:flex; align-items:center; justify-content:center; font-size:20px; animation:bootFade 3s forwards;}
+@keyframes bootFade {0%{opacity:1;}80%{opacity:1;}100%{opacity:0; visibility:hidden;}}
+.header { padding:12px; text-align:center; border-bottom:1px solid #0ea5e9;}
+.tabs { display:flex;}
+.tab { flex:1; padding:10px; text-align:center; border-bottom:1px solid #0ea5e9;}
+.active { background:#0ea5e9; color:#000;}
+.screen { display:none; padding:10px;}
+.screen.active { display:block;}
+.card { border:1px solid #22d3ee; margin-bottom:10px; padding:10px;}
+button { width:100%; padding:12px; margin-top:8px; background:none; border:1px solid #22d3ee; color:#22d3ee;}
+.log { height:150px; overflow:auto; font-size:12px; border:1px solid #22d3ee; padding:5px;}
+.warning { color:red; animation:blink 0.5s infinite;}
+@keyframes blink {50%{opacity:0;}}
+</style>
+</head>
+
+<body>
+
+<div class="boot">INITIALIZING SYSTEM...</div>
+
+<div class="header">SPIDER CONTROL v3.7</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="tab(0)">SUBJECT</div>
+  <div class="tab" onclick="tab(1)">CONTROL</div>
+  <div class="tab" onclick="tab(2)">DATA</div>
+</div>
+
+<div class="screen active">
+  <div class="card">
+    ID: A-12<br>
+    STATUS: <span id="status">STABLE</span><br>
+    HR: <span id="hr">72</span>
+  </div>
+  <canvas id="chart"></canvas>
+</div>
+
+<div class="screen">
+  <div class="card">
+    <button onclick="inject('LOVE')">LOVE</button>
+    <button onclick="inject('FEAR')">FEAR</button>
+    <button onclick="inject('CALM')">CALM</button>
+  </div>
+</div>
+
+<div class="screen">
+  <div class="log" id="log"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let tabs = document.querySelectorAll(".tab");
+let screens = document.querySelectorAll(".screen");
+
+function tab(i){
+  tabs.forEach(t=>t.classList.remove("active"));
+  screens.forEach(s=>s.classList.remove("active"));
+  tabs[i].classList.add("active");
+  screens[i].classList.add("active");
+}
+
+function beep(){
+  let ctx = new AudioContext();
+  let osc = ctx.createOscillator();
+  osc.connect(ctx.destination);
+  osc.start();
+  setTimeout(()=>osc.stop(),100);
+}
+
+let ctx = document.getElementById("chart");
+let data = {labels:[], datasets:[{label:"HR", data:[]}]};
+let chart = new Chart(ctx, {type:'line', data:data});
+
+function addData(val){
+  if(data.labels.length>20){
+    data.labels.shift();
+    data.datasets[0].data.shift();
+  }
+  data.labels.push('');
+  data.datasets[0].data.push(val);
+  chart.update();
+}
+
+function inject(type){
+  beep();
+  let status = document.getElementById("status");
+  let hr = document.getElementById("hr");
+  status.innerText="PROCESSING";
+
+  setTimeout(()=>{
+    let value = Math.floor(Math.random()*50)+60;
+    hr.innerText=value;
+    status.innerText=type;
+
+    if(value>100){
+      status.innerHTML = "<span class='warning'>OVERLOAD</span>";
+    }
+
+    addData(value);
+    log(type,value);
+  },1000);
+}
+
+function log(type,val){
+  let log = document.getElementById("log");
+  let t = new Date().toLocaleTimeString();
+  log.innerHTML += `[${t}] ${type} → HR:${val}<br>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+document.body.onclick = ()=>{
+  if(document.fullscreenElement==null){
+    document.documentElement.requestFullscreen();
+  }
+}
+</script>
+
+</body>
+</html>
